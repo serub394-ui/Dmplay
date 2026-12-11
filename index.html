@@ -1,1 +1,676 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> <title>🛡️ DM PLAY • Connected Admin Panel</title> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"> <style> :root { --bg-main:#f3f6fb; --bg-grad:linear-gradient(180deg,#eef5ff 0%,#f3f6fb 48%,#f8fafc 100%); --card-bg:#fff; --card-border:#e2e8f0; --text-main:#0f172a; --text-muted:#475569; --blue-primary:#0284c7; --blue-deep:#1d4ed8; --blue-soft:#eff6ff; --blue-border:#bfdbfe; --shadow-sm:0 2px 8px rgba(15,23,42,.04); --shadow-lg:0 20px 50px rgba(15,23,42,.18); } *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent} input,textarea,button,select{user-select:text;-webkit-user-select:text;font-family:'Inter',sans-serif} body{min-height:100dvh;background:var(--bg-grad);color:var(--text-main);overflow-x:hidden;padding-bottom:32px} @keyframes fadeSlideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}} @keyframes liveBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.75)}} #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:#0f172a;color:#38bdf8; border:1.5px solid #0284c7;padding:10px 18px;border-radius:30px;font-size:12px;font-weight:700;z-index:99999; box-shadow:0 8px 25px rgba(15,23,42,.25);transition:transform .3s;pointer-events:none;white-space:nowrap} #toast.show{transform:translateX(-50%) translateY(0)} #toast.err{color:#fca5a5;border-color:#dc2626} #live-pay-alert{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-140px);width:calc(100% - 24px);max-width:440px; background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;border:2px solid #bae6fd;border-radius:16px;padding:12px 14px; z-index:99990;box-shadow:0 14px 36px rgba(2,132,199,.45);display:flex;align-items:center;justify-content:space-between;gap:10px; transition:transform .32s cubic-bezier(.22,1,.36,1);pointer-events:none} #live-pay-alert.show{transform:translateX(-50%) translateY(0);pointer-events:auto} .lpa-txt b{display:block;font-size:13px;font-weight:900} .lpa-txt small{display:block;font-size:11px;color:#e0f2fe} .lpa-btn{background:#fff;color:#0284c7;border:none;border-radius:10px;padding:7px 11px;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0} /* TOP HEADER WITH 3-LINE HAMBURGER BUTTON */ .adm-topbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--card-border); padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--shadow-sm)} .adm-left{display:flex;align-items:center;gap:10px;min-width:0} .menu-3line-btn{width:40px;height:40px;border-radius:11px;border:1.5px solid var(--blue-border);background:var(--blue-soft); display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5px;cursor:pointer;flex-shrink:0} .menu-3line-btn span{width:18px;height:2.2px;border-radius:99px;background:var(--blue-primary);display:block} .menu-3line-btn:active{transform:scale(.95)} .adm-icon-box{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--blue-deep),var(--blue-primary)); color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0} .adm-title{min-width:0} .adm-title h1{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .adm-title h1 span{color:var(--blue-primary)} .adm-title p{font-size:10px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .adm-right{display:flex;align-items:center;gap:7px;flex-shrink:0} .live-badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue-soft);border:1px solid var(--blue-border); color:#0369a1;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800} .live-dot{width:7px;height:7px;border-radius:50%;background:var(--blue-primary);animation:liveBlink 1s infinite} .icon-btn{background:#fff;border:1px solid #cbd5e1;color:var(--text-main);padding:7px 10px;border-radius:10px; font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-sm)} /* SLIDE-OUT MENU DRAWER WITH ALL BUTTONS */ .drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:80;display:none} .drawer-backdrop.show{display:block} .side-menu-drawer{position:fixed;top:0;left:-286px;width:278px;max-width:84vw;height:100dvh;background:#fff; border-right:1px solid var(--card-border);z-index:90;padding:16px 12px 24px;display:flex;flex-direction:column;gap:8px; overflow-y:auto;transition:left .22s cubic-bezier(.22,1,.36,1);box-shadow:var(--shadow-lg)} .side-menu-drawer.open{left:0} .drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #f1f5f9} .drawer-head b{font-size:15px;font-weight:900} .drawer-close{width:30px;height:30px;border-radius:9px;border:1px solid var(--blue-border);background:var(--blue-soft); color:var(--blue-primary);font-size:13px;font-weight:900;cursor:pointer} .menu-nav-list{display:flex;flex-direction:column;gap:5px} .menu-nav-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:11px; border:1px solid #e2e8f0;background:#f8fbff;color:var(--text-main);font-size:12.5px;font-weight:800;cursor:pointer;text-align:left} .menu-nav-btn.active{background:linear-gradient(90deg,var(--blue-deep),var(--blue-primary));color:#fff;border-color:var(--blue-primary)} .menu-cnt{background:var(--blue-primary);color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px} .menu-nav-btn.active .menu-cnt{background:#fff;color:var(--blue-primary)} /* MAIN CONTAINER (NO BOTTOM NAVIGATION BAR) */ .adm-container{padding:12px 14px 28px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px} .adm-pane{display:none;flex-direction:column;gap:12px;animation:fadeSlideUp .2s ease-out} .adm-pane.active{display:flex} .adm-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:15px;box-shadow:var(--shadow-sm)} .adm-card h3{font-size:14.5px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between} .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px} .kpi-tile{background:#f8fbff;border:1px solid #dbeafe;border-radius:14px;padding:12px} .kpi-tile small{display:block;font-size:10.5px;font-weight:700;color:var(--text-muted)} .kpi-tile b{display:block;font-size:22px;font-weight:900;color:var(--blue-primary);margin-top:3px} .row-item{background:#f8fbff;border:1px solid #dbeafe;border-radius:13px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px} .row-item:last-child{margin-bottom:0} .row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px} .row-top b{font-size:13.5px;color:var(--text-main)} .row-top small{display:block;font-size:11px;color:var(--text-muted);margin-top:2px} /* USER FULL INFO GRID */ .user-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#fff;border:1px solid #e2e8f0; border-radius:11px;padding:9px 10px;font-size:11.5px;color:var(--text-muted)} .user-info-grid div span{display:block;font-size:9.5px;font-weight:800;color:#64748b;text-transform:uppercase} .user-info-grid div strong{color:var(--text-main);font-weight:800;word-break:break-word} .status-pill{padding:2px 9px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;flex-shrink:0} .st-approved{background:#dcfce7;color:#15803d;border:1px solid #86efac} .st-pending{background:#fef3c7;color:#b45309;border:1px solid #fcd34d} .st-rejected{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5} .btn-row{display:flex;gap:8px;flex-wrap:wrap} .act-btn{flex:1;min-width:78px;padding:8px 11px;border-radius:10px;border:none;font-size:11.5px;font-weight:800;cursor:pointer;color:#fff;background:var(--blue-primary)} .act-btn.green{background:#16a34a} .act-btn.red{background:#dc2626} .act-btn.gray{background:#e2e8f0;color:var(--text-main)} .edit-drawer{display:none;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:#fff;border:1.5px dashed #93c5fd;margin-top:4px} .edit-drawer.open{display:flex} .field-grp{margin-bottom:10px} .field-grp label{display:block;font-size:10.5px;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px} .field-grp input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:var(--text-main);font-size:13.5px;outline:none} .field-grp input:focus{border-color:var(--blue-primary)} .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px} .primary-save-btn{width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(90deg,var(--blue-deep),var(--blue-primary)); color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;margin-top:4px;box-shadow:0 4px 14px rgba(2,132,199,.22)} .switch-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:13px;font-weight:600} .switch-row:last-of-type{border-bottom:none} .reply-quote{background:#eff6ff;border-left:3px solid var(--blue-primary);padding:7px 10px;border-radius:6px;font-size:11.5px;color:#0f172a} </style> </head> <body> <div id="toast">Updated</div> <div id="live-pay-alert"> <div class="lpa-txt"> <b id="lpa-title">New Payment Received!</b> <small id="lpa-sub">Tap to verify 12-digit UTR</small> </div> <button class="lpa-btn" id="lpa-view-btn">View →</button> </div> <!-- SLIDE-OUT MENU WITH ALL BUTTONS --> <div class="drawer-backdrop" id="drawer-backdrop"></div> <aside class="side-menu-drawer" id="side-menu-drawer"> <div class="drawer-head"> <b>🛡️ Admin Menu</b> <button class="drawer-close" id="drawer-close-btn">✕</button> </div> <div class="menu-nav-list"> <button class="menu-nav-btn active" data-tab="dashboard"><span>🏠 Dashboard</span></button> <button class="menu-nav-btn" data-tab="payments"><span>💳 Payments</span><span class="menu-cnt" id="m-pend-cnt">0</span></button> <button class="menu-nav-btn" data-tab="users"><span>👥 Users Info</span><span class="menu-cnt" id="m-users-cnt">0</span></button> <button class="menu-nav-btn" data-tab="plans"><span>💎 Plans</span></button> <button class="menu-nav-btn" data-tab="gifts"><span>🎁 Gifts</span></button> <button class="menu-nav-btn" data-tab="support"><span>🎧 Support</span><span class="menu-cnt" id="m-sup-cnt">0</span></button> <button class="menu-nav-btn" data-tab="settings"><span>⚙️ Settings</span></button> <button class="menu-nav-btn" data-tab="logs"><span>📜 Activity Logs</span></button> </div> </aside> <!-- TOP HEADER WITH 3-LINE BUTTON (NO BOTTOM NAV BAR) --> <header class="adm-topbar"> <div class="adm-left"> <button class="menu-3line-btn" id="menu-3line-btn" aria-label="Menu"> <span></span><span></span><span></span> </button> <div class="adm-icon-box">🛡️</div> <div class="adm-title"> <h1><span id="adm-app-name">DM PLAY</span> <span>Admin</span></h1> <p id="adm-current-label">Dashboard • Live Sync</p> </div> </div> <div class="adm-right"> <div class="live-badge"><span class="live-dot"></span><span>LIVE</span></div> <button class="icon-btn" id="adm-refresh-btn">🔄 Sync</button> </div> </header> <main class="adm-container"> <section class="adm-pane active" id="pane-dashboard"> <div class="adm-card"> <h3>📊 Live Metrics</h3> <div class="kpi-grid"> <div class="kpi-tile"><small>Total Users</small><b id="kpi-users">0</b></div> <div class="kpi-tile"><small>Pending UTR</small><b id="kpi-pending">0</b></div> <div class="kpi-tile"><small>Approved</small><b id="kpi-approved">0</b></div> <div class="kpi-tile"><small>Active Plans</small><b id="kpi-plans">0</b></div> </div> </div> <div class="adm-card"> <h3>🕒 Recent Activity</h3> <div id="dash-logs-box"></div> </div> </section> <section class="adm-pane" id="pane-payments"> <div class="adm-card"> <h3>💳 12-Digit UTR Payments</h3> <div id="payments-box"></div> </div> </section> <section class="adm-pane" id="pane-users"> <div class="adm-card"> <h3>👥 Users Full Information</h3> <div class="field-grp"><input type="text" id="user-search" placeholder="Search name, mobile or UID..."></div> <div id="users-box"></div> </div> </section> <section class="adm-pane" id="pane-plans"> <div class="adm-card"> <h3>💎 Subscription Plans</h3> <div id="plans-box"></div> </div> <div class="adm-card"> <h3>➕ Add New Plan</h3> <div class="field-grp"><label>Plan Name</label><input type="text" id="pl-name" placeholder="e.g. 15 Days Plus"></div> <div class="row-2"> <div class="field-grp"><label>Price (₹)</label><input type="number" id="pl-price" placeholder="199"></div> <div class="field-grp"><label>Days</label><input type="number" id="pl-days" placeholder="15"></div> </div> <div class="field-grp"><label>Badge (Optional)</label><input type="text" id="pl-badge" placeholder="POPULAR"></div> <button class="primary-save-btn" id="add-pl-btn">💾 Add & Sync Plan</button> </div> </section> <section class="adm-pane" id="pane-gifts"> <div class="adm-card"> <h3>🎁 Gift Codes</h3> <div id="gifts-box"></div> </div> <div class="adm-card"> <h3>➕ Add Gift Code</h3> <div class="field-grp"><label>Gift Code</label><input type="text" id="gf-code" placeholder="e.g. DMPLAY99"></div> <div class="field-grp"><label>Reward</label><input type="text" id="gf-reward" placeholder="e.g. ₹99 Bonus Pass"></div> <button class="primary-save-btn" id="add-gf-btn">🎁 Add Gift Code</button> </div> </section> <section class="adm-pane" id="pane-support"> <div class="adm-card"> <h3>🎧 Help & Support Inbox</h3> <div id="support-box"></div> </div> </section> <section class="adm-pane" id="pane-settings"> <div class="adm-card"> <h3>⚙️ Central App Settings</h3> <div class="field-grp"><label>App Name</label><input type="text" id="s-name"></div> <div class="field-grp"><label>App Version</label><input type="text" id="s-ver"></div> <div class="field-grp"><label>UPI ID</label><input type="text" id="s-upi"></div> <div class="field-grp"><label>Telegram Handle</label><input type="text" id="s-tg"></div> <div class="field-grp"><label>Notification Count</label><input type="number" id="s-notif"></div> <div class="field-grp"><label>Maintenance Message</label><input type="text" id="s-maint-msg"></div> <div class="switch-row"><span>Allow Registrations</span><input type="checkbox" id="s-reg" style="width:18px;height:18px"></div> <div class="switch-row"><span>Allow Logins</span><input type="checkbox" id="s-login" style="width:18px;height:18px"></div> <div class="switch-row"><span>Maintenance Mode</span><input type="checkbox" id="s-maint" style="width:18px;height:18px"></div> <button class="primary-save-btn" id="save-s-btn">💾 Save All Settings & Sync</button> </div> </section> <section class="adm-pane" id="pane-logs"> <div class="adm-card"> <h3>📜 Admin Activity Logs</h3> <div id="logs-box"></div> </div> </section> </main> <script type="module"> import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"; import { getFirestore, doc, setDoc, getDocs, updateDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"; const firebaseConfig = { apiKey: "AIzaSyC_BIeqJm4xg5jdQ9RBTiaKzZdrU5fn0R4", authDomain: "anand-3fcc8.firebaseapp.com", projectId: "anand-3fcc8", storageBucket: "anand-3fcc8.firebasestorage.app", messagingSenderId: "891938569240", appId: "1:891938569240:web:5d2be34a53e156341e176d", measurementId: "G-8CE6G96RMP" }; const app = initializeApp(firebaseConfig); const db = getFirestore(app); const PLAN_DB = 'plans'; const PAYMENT_DB = 'payments'; const SUPPORT_DB = 'support_tickets'; const CONFIG_COLLECTION = 'app_config'; const LOCAL_PAYMENTS_KEY = 'dmplay_local_payments_v1'; const LOCAL_PLANS_KEY = 'dmplay_local_plans_v1'; const LOCAL_CONFIG_KEY = 'dmplay_central_config_v1'; const LOCAL_LOGS_KEY = 'dmplay_admin_logs_v1'; const LOCAL_SUPPORT_KEY = 'dmplay_support_tickets_v1'; let appConfig = { appName: 'DM PLAY', appVersion: '7.0.0', upiId: 'Anandkushwaha8467@ptyes', telegramHandle: '@Dmplayofficial', notifCount: 3, regEnabled: true, loginEnabled: true, maintMode: false, maintMsg: 'DM PLAY is currently undergoing scheduled maintenance. Please check back shortly.', plans: [ { id: 'starter', name: '7 Days Starter', price: 99, days: 7, badge: '', enabled: true }, { id: 'pro', name: '1 Month Pro', price: 299, days: 30, badge: 'POPULAR', enabled: true }, { id: 'vip', name: '3 Months VIP', price: 699, days: 90, badge: '', enabled: true }, { id: 'ultra', name: '1 Year Ultra', price: 1499, days: 365, badge: 'BEST VALUE', enabled: true } ], gifts: [ { code: 'DMPLAY50', reward: '₹50 Bonus Signal Pass', enabled: true }, { code: 'WINGO100', reward: '100 VIP Accuracy Points', enabled: true }, { code: 'PROAIM77', reward: 'Priority Timer Boost', enabled: true } ] }; let allPayments = []; let allUsers = []; let allTickets = []; let userPlansMap = {}; let initialPayLoaded = false; let knownPayIds = new Set(); const TAB_LABELS = { dashboard: 'Dashboard • Live Sync', payments: '12-Digit UTR Payments', users: 'Users Full Information', plans: 'Subscription Plans', gifts: 'Gift Codes', support: 'Help & Support Inbox', settings: 'Central App Settings', logs: 'Activity Logs' }; const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('dmplay_sync_v1') : null; if (syncChannel) { syncChannel.onmessage = (ev) => { const d = ev.data || {}; if (d.type === 'payment_submitted' && d.payment) { const arr = getLocalPayments(); if (!arr.some(x => x.id === d.payment.id)) { arr.unshift(d.payment); saveLocalPayments(arr); } showLiveBanner(d.payment); } if (d.type === 'payment_submitted' || d.type === 'ticket_submitted' || d.type === 'user_registered' || d.type === 'plan_updated') { refreshAll(); } }; } window.addEventListener('storage', () => refreshAll()); function showToast(msg, isErr = false) { const t = document.getElementById('toast'); t.textContent = msg; t.className = isErr ? 'err' : ''; t.classList.add('show'); clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2500); } function showLiveBanner(p) { const b = document.getElementById('live-pay-alert'); document.getElementById('lpa-title').textContent = `New Payment: ₹${p.planPrice} (${p.planName})`; document.getElementById('lpa-sub').textContent = `${p.userName || 'User'} • UTR: ${p.utr}`; b.classList.add('show'); clearTimeout(b._tm); b._tm = setTimeout(() => b.classList.remove('show'), 6500); } function openTab(tabName) { document.querySelectorAll('.menu-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName)); document.querySelectorAll('.adm-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tabName)); document.getElementById('adm-current-label').textContent = TAB_LABELS[tabName] || 'DM PLAY Admin'; closeDrawer(); } const drawerEl = document.getElementById('side-menu-drawer'); const backdropEl = document.getElementById('drawer-backdrop'); function openDrawer() { drawerEl.classList.add('open'); backdropEl.classList.add('show'); } function closeDrawer() { drawerEl.classList.remove('open'); backdropEl.classList.remove('show'); } document.getElementById('menu-3line-btn').addEventListener('click', openDrawer); document.getElementById('drawer-close-btn').addEventListener('click', closeDrawer); backdropEl.addEventListener('click', closeDrawer); document.querySelectorAll('.menu-nav-btn').forEach(btn => { btn.addEventListener('click', () => openTab(btn.dataset.tab)); }); document.getElementById('lpa-view-btn').addEventListener('click', () => { document.getElementById('live-pay-alert').classList.remove('show'); openTab('payments'); }); function getLocalPayments() { try { return JSON.parse(localStorage.getItem(LOCAL_PAYMENTS_KEY) || '[]'); } catch { return []; } } function saveLocalPayments(arr) { localStorage.setItem(LOCAL_PAYMENTS_KEY, JSON.stringify(arr)); } function getLocalPlansMap() { try { return JSON.parse(localStorage.getItem(LOCAL_PLANS_KEY) || '{}'); } catch { return {}; } } function setLocalUserPlan(mobile, data) { const map = getLocalPlansMap(); map[mobile] = { ...(map[mobile] || {}), ...data }; localStorage.setItem(LOCAL_PLANS_KEY, JSON.stringify(map)); } function getLocalUsers() { const map = new Map(); for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dmplay_account_')) { try { const u = JSON.parse(localStorage.getItem(k)); if (u && u.mobile) map.set(u.mobile, u); } catch {} } } return Array.from(map.values()); } function getLocalTickets() { try { return JSON.parse(localStorage.getItem(LOCAL_SUPPORT_KEY) || '[]'); } catch { return []; } } function saveLocalTickets(arr) { localStorage.setItem(LOCAL_SUPPORT_KEY, JSON.stringify(arr)); } function addLog(action) { try { const logs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]'); logs.unshift({ action, at: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) }); localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(logs.slice(0, 60))); renderLogs(); } catch {} } function applyConfigUI() { document.getElementById('adm-app-name').textContent = appConfig.appName; document.title = `🛡️ ${appConfig.appName} • Connected Admin Panel`; document.getElementById('kpi-plans').textContent = (appConfig.plans || []).filter(p => p.enabled !== false).length; } function fillSettingsForm() { document.getElementById('s-name').value = appConfig.appName; document.getElementById('s-ver').value = appConfig.appVersion; document.getElementById('s-upi').value = appConfig.upiId; document.getElementById('s-tg').value = appConfig.telegramHandle; document.getElementById('s-notif').value = appConfig.notifCount; document.getElementById('s-maint-msg').value = appConfig.maintMsg; document.getElementById('s-reg').checked = appConfig.regEnabled; document.getElementById('s-login').checked = appConfig.loginEnabled; document.getElementById('s-maint').checked = appConfig.maintMode; } async function saveConfig(msg) { localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig)); applyConfigUI(); if (syncChannel) syncChannel.postMessage({ type: 'config_updated', config: appConfig }); try { await setDoc(doc(db, CONFIG_COLLECTION, 'main'), appConfig, { merge: true }); } catch {} addLog(msg); } document.getElementById('save-s-btn').addEventListener('click', async () => { appConfig.appName = document.getElementById('s-name').value.trim() || 'DM PLAY'; appConfig.appVersion = document.getElementById('s-ver').value.trim() || '7.0.0'; appConfig.upiId = document.getElementById('s-upi').value.trim(); appConfig.telegramHandle = document.getElementById('s-tg').value.trim(); appConfig.notifCount = parseInt(document.getElementById('s-notif').value, 10) || 0; appConfig.maintMsg = document.getElementById('s-maint-msg').value.trim(); appConfig.regEnabled = document.getElementById('s-reg').checked; appConfig.loginEnabled = document.getElementById('s-login').checked; appConfig.maintMode = document.getElementById('s-maint').checked; await saveConfig('Updated App Settings'); showToast('Settings saved & synced ✅'); }); function renderLogs() { const logs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]'); const html = logs.length ? logs.map(l => `<div class="row-item"><div class="row-top"><div><b>${l.action}</b><small>${l.at}</small></div></div></div>`).join('') : '<p style="font-size:12px;color:#64748b">No activity logs yet.</p>'; document.getElementById('dash-logs-box').innerHTML = html; document.getElementById('logs-box').innerHTML = html; } function renderPayments() { const pendCount = allPayments.filter(x => x.status === 'pending').length; document.getElementById('kpi-pending').textContent = pendCount; document.getElementById('m-pend-cnt').textContent = pendCount; document.getElementById('kpi-approved').textContent = allPayments.filter(x => x.status === 'approved').length; const box = document.getElementById('payments-box'); if (!allPayments.length) { box.innerHTML = '<p style="font-size:12px;color:#64748b">No payments yet.</p>'; return; } box.innerHTML = allPayments.map(p => { const st = (p.status || 'pending').toLowerCase(); return `<div class="row-item"> <div class="row-top"> <div><b>${p.userName || 'User'} (+91 ${p.userMobile})</b><small>${p.planName} • ₹${p.planPrice} • UTR: <strong>${p.utr}</strong></small></div> <span class="status-pill st-${st}">${st}</span> </div> <div class="btn-row"> ${st === 'pending' ? `<button class="act-btn green" data-app="${p.id}" data-mob="${p.userMobile}">✅ Approve</button> <button class="act-btn red" data-rej="${p.id}" data-mob="${p.userMobile}">❌ Reject</button>` : ''} <button class="act-btn" data-epay="${p.id}">✏️ Edit</button> </div> <div class="edit-drawer" id="epay-${p.id}"> <div class="row-2"> <div class="field-grp" style="margin:0"><label>Plan Name</label><input type="text" class="epay-plan" value="${p.planName || ''}"></div> <div class="field-grp" style="margin:0"><label>Amount (₹)</label><input type="number" class="epay-price" value="${p.planPrice || 0}"></div> </div> <div class="row-2"> <div class="field-grp" style="margin:0"><label>12-Digit UTR</label><input type="text" maxlength="12" class="epay-utr" value="${p.utr || ''}"></div> <div class="field-grp" style="margin:0"><label>Status (pending/approved/rejected)</label><input type="text" class="epay-st" value="${st}"></div> </div> <div class="btn-row"> <button class="act-btn green" data-svpay="${p.id}" data-mob="${p.userMobile}">💾 Save Payment</button> <button class="act-btn gray" data-cnpay="${p.id}">Cancel</button> </div> </div> </div>`; }).join(''); box.querySelectorAll('[data-epay]').forEach(b => b.onclick = () => document.getElementById('epay-' + b.dataset.epay)?.classList.toggle('open')); box.querySelectorAll('[data-cnpay]').forEach(b => b.onclick = () => document.getElementById('epay-' + b.dataset.cnpay)?.classList.remove('open')); box.querySelectorAll('[data-svpay]').forEach(b => { b.onclick = async () => { const id = b.dataset.svpay, mob = b.dataset.mob; const drawer = document.getElementById('epay-' + id); const pd = allPayments.find(x => x.id === id) || {}; const planName = drawer.querySelector('.epay-plan').value.trim() || pd.planName; const planPrice = parseInt(drawer.querySelector('.epay-price').value, 10) || pd.planPrice; const utr = drawer.querySelector('.epay-utr').value.replace(/\D/g, '').slice(0, 12) || pd.utr; const status = (drawer.querySelector('.epay-st').value.trim().toLowerCase() || pd.status || 'pending'); const expIso = status === 'approved' ? new Date(Date.now() + (pd.planDays || 30) * 86400000).toISOString() : (pd.planExpiry || null); const updatedPays = getLocalPayments().map(x => x.id === id ? { ...x, planName, planPrice, utr, status, planExpiry: expIso } : x); saveLocalPayments(updatedPays); if (status === 'approved') { setLocalUserPlan(mob, { active: true, planName, planPrice, planDays: pd.planDays || 30, planExpiry: expIso, utr, pendingStatus: 'approved' }); } if (syncChannel) syncChannel.postMessage({ type: 'plan_updated', mobile: mob }); try { await updateDoc(doc(db, PAYMENT_DB, id), { planName, planPrice, utr, status, planExpiry: expIso }); if (status === 'approved') { await setDoc(doc(db, PLAN_DB, mob), { active: true, planName, planPrice, planDays: pd.planDays || 30, planExpiry: expIso, utr, pendingStatus: 'approved' }, { merge: true }); } } catch {} addLog(`Edited payment ${id} (UTR ${utr}, ${status})`); showToast('Payment updated ✅'); refreshAll(); }; }); box.querySelectorAll('[data-app]').forEach(b => { b.onclick = async () => { const id = b.dataset.app, mob = b.dataset.mob; const pd = allPayments.find(x => x.id === id); if (!pd) return; const expIso = new Date(Date.now() + (pd.planDays || 30) * 86400000).toISOString(); setLocalUserPlan(mob, { active: true, planName: pd.planName, planPrice: pd.planPrice, planDays: pd.planDays, planExpiry: expIso, utr: pd.utr, pendingStatus: 'approved' }); saveLocalPayments(getLocalPayments().map(x => x.id === id ? { ...x, status: 'approved', planExpiry: expIso } : x)); if (syncChannel) syncChannel.postMessage({ type: 'plan_updated', mobile: mob }); try { await setDoc(doc(db, PLAN_DB, mob), { active: true, planName: pd.planName, planPrice: pd.planPrice, planDays: pd.planDays, planExpiry: expIso, utr: pd.utr, pendingStatus: 'approved' }, { merge: true }); await updateDoc(doc(db, PAYMENT_DB, id), { status: 'approved', planExpiry: expIso }); } catch {} addLog(`Approved UTR ${pd.utr} for +91 ${mob}`); showToast('Approved ✅'); refreshAll(); }; }); box.querySelectorAll('[data-rej]').forEach(b => { b.onclick = async () => { const id = b.dataset.rej, mob = b.dataset.mob; saveLocalPayments(getLocalPayments().map(x => x.id === id ? { ...x, status: 'rejected' } : x)); setLocalUserPlan(mob, { active: false, pendingStatus: 'rejected' }); if (syncChannel) syncChannel.postMessage({ type: 'plan_updated', mobile: mob }); try { await updateDoc(doc(db, PAYMENT_DB, id), { status: 'rejected' }); } catch {} addLog(`Rejected payment ${id}`); showToast('Rejected', true); refreshAll(); }; }); } function formatDateTimeFull(isoOrTs) { if (!isoOrTs) return '--'; const d = new Date(isoOrTs); if (Number.isNaN(d.getTime())) return String(isoOrTs); return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } function formatExpiryDate(planObj) { if (!planObj || !planObj.active || !planObj.planExpiry) return 'No Active Plan'; const d = new Date(planObj.planExpiry); if (Number.isNaN(d.getTime())) return '--'; return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); } function renderUsers(q = '') { document.getElementById('kpi-users').textContent = allUsers.length; document.getElementById('m-users-cnt').textContent = allUsers.length; const ql = q.trim().toLowerCase(); const list = allUsers.filter(u => !ql || (u.name || '').toLowerCase().includes(ql) || (u.mobile || '').includes(ql) || (u.uid || '').toLowerCase().includes(ql)); const box = document.getElementById('users-box'); if (!list.length) { box.innerHTML = '<p style="font-size:12px;color:#64748b">No users found.</p>'; return; } box.innerHTML = list.map(u => { const susp = u.status === 'suspended'; const pl = userPlansMap[u.mobile] || {}; const planText = pl.active ? `${pl.planName} (₹${pl.planPrice || ''})` : 'Free Plan'; const expiryText = formatExpiryDate(pl); const joinText = formatDateTimeFull(u.createdAt); return `<div class="row-item"> <div class="row-top"> <div><b>${u.name}</b><small>UID: <strong>${u.uid}</strong></small></div> <span class="status-pill ${susp ? 'st-rejected' : 'st-approved'}">${u.status || 'active'}</span> </div> <div class="user-info-grid"> <div><span>Joining Time & Date</span><strong>${joinText}</strong></div> <div><span>Mobile Number</span><strong>+91 ${u.mobile}</strong></div> <div><span>Password</span><strong>${u.password || '--'}</strong></div> <div><span>Active Plan</span><strong>${planText}</strong></div> <div style="grid-column:1/-1"><span>Expiry Date</span><strong>${expiryText}</strong></div> </div> <div class="btn-row"> <button class="act-btn" data-ed="${u.mobile}">✏️ Edit</button> <button class="act-btn ${susp ? 'green' : 'red'}" data-susp="${u.mobile}" data-st="${u.status || 'active'}">${susp ? '♻️ Restore' : '⛔ Suspend'}</button> </div> <div class="edit-drawer" id="ed-${u.mobile}"> <div class="field-grp" style="margin:0"><label>Name</label><input type="text" class="en" value="${u.name || ''}"></div> <div class="field-grp" style="margin:0"><label>Password</label><input type="text" class="ep" value="${u.password || ''}"></div> <div class="btn-row"> <button class="act-btn green" data-sv="${u.mobile}">💾 Save</button> <button class="act-btn gray" data-cn="${u.mobile}">Cancel</button> </div> </div> </div>`; }).join(''); box.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => document.getElementById('ed-' + b.dataset.ed)?.classList.toggle('open')); box.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => document.getElementById('ed-' + b.dataset.cn)?.classList.remove('open')); box.querySelectorAll('[data-sv]').forEach(b => { b.onclick = async () => { const mob = b.dataset.sv, boxEl = document.getElementById('ed-' + mob); const name = boxEl.querySelector('.en').value.trim(), pw = boxEl.querySelector('.ep').value; if (!name) return; const cur = allUsers.find(x => x.mobile === mob) || { mobile: mob }; const upd = { ...cur, name, password: pw }; localStorage.setItem('dmplay_account_' + mob, JSON.stringify(upd)); if (syncChannel) syncChannel.postMessage({ type: 'user_updated', mobile: mob, user: upd }); try { await setDoc(doc(db, 'users', mob), upd, { merge: true }); } catch {} addLog(`Edited user +91 ${mob}`); showToast('Updated ✅'); refreshAll(); }; }); box.querySelectorAll('[data-susp]').forEach(b => { b.onclick = async () => { const mob = b.dataset.susp, next = b.dataset.st === 'suspended' ? 'active' : 'suspended'; const cur = allUsers.find(x => x.mobile === mob) || { mobile: mob }; const upd = { ...cur, status: next }; localStorage.setItem('dmplay_account_' + mob, JSON.stringify(upd)); if (syncChannel) syncChannel.postMessage({ type: 'user_updated', mobile: mob, user: upd }); try { await setDoc(doc(db, 'users', mob), { status: next }, { merge: true }); } catch {} addLog(`User +91 ${mob} -> ${next}`); showToast(`User ${next}`); refreshAll(); }; }); } document.getElementById('user-search').addEventListener('input', e => renderUsers(e.target.value)); function renderPlansGifts() { document.getElementById('kpi-plans').textContent = (appConfig.plans || []).filter(p => p.enabled !== false).length; const pBox = document.getElementById('plans-box'); pBox.innerHTML = (appConfig.plans || []).map((p, i) => `<div class="row-item"> <div class="row-top"> <div><b>${p.name} • ₹${p.price}</b><small>${p.days} Days ${p.badge ? '• ' + p.badge : ''}</small></div> <span class="status-pill ${p.enabled !== false ? 'st-approved' : 'st-rejected'}">${p.enabled !== false ? 'enabled' : 'disabled'}</span> </div> <div class="btn-row"> <button class="act-btn" data-epl="${i}">✏️ Edit Plan</button> <button class="act-btn ${p.enabled !== false ? 'red' : 'green'}" data-tpl="${i}">${p.enabled !== false ? 'Disable' : 'Enable'}</button> </div> <div class="edit-drawer" id="epl-${i}"> <div class="row-2"> <div class="field-grp" style="margin:0"><label>Plan Name</label><input type="text" class="epl-name" value="${p.name}"></div> <div class="field-grp" style="margin:0"><label>Price (₹)</label><input type="number" class="epl-price" value="${p.price}"></div> </div> <div class="row-2"> <div class="field-grp" style="margin:0"><label>Days</label><input type="number" class="epl-days" value="${p.days}"></div> <div class="field-grp" style="margin:0"><label>Badge</label><input type="text" class="epl-badge" value="${p.badge || ''}"></div> </div> <div class="btn-row"> <button class="act-btn green" data-svpl="${i}">💾 Save Plan</button> <button class="act-btn gray" data-cnpl="${i}">Cancel</button> </div> </div> </div>`).join(''); pBox.querySelectorAll('[data-epl]').forEach(b => b.onclick = () => document.getElementById('epl-' + b.dataset.epl)?.classList.toggle('open')); pBox.querySelectorAll('[data-cnpl]').forEach(b => b.onclick = () => document.getElementById('epl-' + b.dataset.cnpl)?.classList.remove('open')); pBox.querySelectorAll('[data-svpl]').forEach(b => { b.onclick = async () => { const i = parseInt(b.dataset.svpl, 10), d = document.getElementById('epl-' + i); const name = d.querySelector('.epl-name').value.trim(); const price = parseInt(d.querySelector('.epl-price').value, 10); const days = parseInt(d.querySelector('.epl-days').value, 10); const badge = d.querySelector('.epl-badge').value.trim(); if (!name || !price || !days) { showToast('Fill name, price & days', true); return; } appConfig.plans[i] = { ...appConfig.plans[i], name, price, days, badge }; await saveConfig(`Edited plan ${name} (₹${price}, ${days}d)`); renderPlansGifts(); showToast('Plan saved & synced ✅'); }; }); pBox.querySelectorAll('[data-tpl]').forEach(b => { b.onclick = async () => { const i = parseInt(b.dataset.tpl, 10); appConfig.plans[i].enabled = appConfig.plans[i].enabled === false; await saveConfig(`Toggled plan ${appConfig.plans[i].name}`); renderPlansGifts(); }; }); const gBox = document.getElementById('gifts-box'); gBox.innerHTML = (appConfig.gifts || []).map((g, i) => `<div class="row-item"> <div class="row-top"> <div><b>🎟️ ${g.code}</b><small>${g.reward}</small></div> <span class="status-pill ${g.enabled !== false ? 'st-approved' : 'st-rejected'}">${g.enabled !== false ? 'active' : 'disabled'}</span> </div> <div class="btn-row"> <button class="act-btn" data-egf="${i}">✏️ Edit Gift</button> <button class="act-btn ${g.enabled !== false ? 'red' : 'green'}" data-tgf="${i}">${g.enabled !== false ? 'Disable' : 'Enable'}</button> </div> <div class="edit-drawer" id="egf-${i}"> <div class="field-grp" style="margin:0"><label>Gift Code</label><input type="text" class="egf-code" value="${g.code}"></div> <div class="field-grp" style="margin:0"><label>Reward</label><input type="text" class="egf-rew" value="${g.reward}"></div> <div class="btn-row"> <button class="act-btn green" data-svgf="${i}">💾 Save Gift</button> <button class="act-btn gray" data-cngf="${i}">Cancel</button> </div> </div> </div>`).join(''); gBox.querySelectorAll('[data-egf]').forEach(b => b.onclick = () => document.getElementById('egf-' + b.dataset.egf)?.classList.toggle('open')); gBox.querySelectorAll('[data-cngf]').forEach(b => b.onclick = () => document.getElementById('egf-' + b.dataset.cngf)?.classList.remove('open')); gBox.querySelectorAll('[data-svgf]').forEach(b => { b.onclick = async () => { const i = parseInt(b.dataset.svgf, 10), d = document.getElementById('egf-' + i); const code = d.querySelector('.egf-code').value.trim().toUpperCase(); const reward = d.querySelector('.egf-rew').value.trim(); if (!code || !reward) { showToast('Enter code & reward', true); return; } appConfig.gifts[i] = { ...appConfig.gifts[i], code, reward }; await saveConfig(`Edited gift code ${code}`); renderPlansGifts(); showToast('Gift saved & synced ✅'); }; }); gBox.querySelectorAll('[data-tgf]').forEach(b => { b.onclick = async () => { const i = parseInt(b.dataset.tgf, 10); appConfig.gifts[i].enabled = appConfig.gifts[i].enabled === false; await saveConfig(`Toggled gift ${appConfig.gifts[i].code}`); renderPlansGifts(); }; }); } document.getElementById('add-pl-btn').addEventListener('click', async () => { const name = document.getElementById('pl-name').value.trim(); const price = parseInt(document.getElementById('pl-price').value, 10); const days = parseInt(document.getElementById('pl-days').value, 10); const badge = document.getElementById('pl-badge').value.trim(); if (!name || !price || !days) { showToast('Fill name, price & days', true); return; } appConfig.plans.push({ id: 'pl_' + Date.now(), name, price, days, badge, enabled: true }); await saveConfig(`Added plan ${name} (₹${price})`); document.getElementById('pl-name').value = ''; document.getElementById('pl-price').value = ''; document.getElementById('pl-days').value = ''; document.getElementById('pl-badge').value = ''; renderPlansGifts(); showToast('Plan added ✅'); }); document.getElementById('add-gf-btn').addEventListener('click', async () => { const code = document.getElementById('gf-code').value.trim().toUpperCase(); const reward = document.getElementById('gf-reward').value.trim(); if (!code || !reward) { showToast('Fill code & reward', true); return; } appConfig.gifts.push({ code, reward, enabled: true }); await saveConfig(`Added gift ${code}`); document.getElementById('gf-code').value = ''; document.getElementById('gf-reward').value = ''; renderPlansGifts(); showToast('Gift added ✅'); }); function renderSupport() { document.getElementById('m-sup-cnt').textContent = allTickets.filter(t => t.status !== 'resolved').length; const box = document.getElementById('support-box'); if (!allTickets.length) { box.innerHTML = '<p style="font-size:12px;color:#64748b">No support tickets yet.</p>'; return; } box.innerHTML = allTickets.map(t => `<div class="row-item"> <div class="row-top"><div><b>${t.userName} (+91 ${t.userMobile})</b><small>${t.message}</small></div><span class="status-pill ${t.status === 'resolved' ? 'st-approved' : 'st-pending'}">${t.status || 'open'}</span></div> ${t.reply ? `<div class="reply-quote">Reply: ${t.reply}</div>` : ''} <div class="btn-row"> <input type="text" class="field-grp" style="margin:0;flex:1;padding:7px 10px;border-radius:8px;border:1px solid #cbd5e1" placeholder="Type reply..." id="rep-in-${t.id}"> <button class="act-btn green" style="flex:0" data-rep="${t.id}">Reply</button> </div> </div>`).join(''); box.querySelectorAll('[data-rep]').forEach(b => { b.onclick = async () => { const id = b.dataset.rep, rep = document.getElementById('rep-in-' + id)?.value.trim(); if (!rep) return; saveLocalTickets(getLocalTickets().map(x => x.id === id ? { ...x, reply: rep, status: 'resolved' } : x)); if (syncChannel) syncChannel.postMessage({ type: 'ticket_updated' }); try { await updateDoc(doc(db, SUPPORT_DB, id), { reply: rep, status: 'resolved' }); } catch {} addLog(`Replied to ticket ${id}`); showToast('Reply sent ✅'); refreshAll(); }; }); } async function refreshAll() { try { const c = localStorage.getItem(LOCAL_CONFIG_KEY); if (c) appConfig = { ...appConfig, ...JSON.parse(c) }; } catch {} applyConfigUI(); fillSettingsForm(); renderLogs(); renderPlansGifts(); const plMap = { ...getLocalPlansMap() }; try { const plSnap = await getDocs(collection(db, PLAN_DB)); plSnap.forEach(d => { plMap[d.id] = { ...(plMap[d.id] || {}), ...d.data() }; }); } catch {} userPlansMap = plMap; const uMap = new Map(); getLocalUsers().forEach(u => uMap.set(u.mobile, u)); try { const uSnap = await getDocs(collection(db, 'users')); uSnap.forEach(d => { const data = d.data(); uMap.set(data.mobile || d.id, { ...(uMap.get(data.mobile || d.id) || {}), ...data }); }); } catch {} allUsers = Array.from(uMap.values()).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)); renderUsers(document.getElementById('user-search').value); const pMap = new Map(); getLocalPayments().forEach(p => pMap.set(p.id, p)); try { const pSnap = await getDocs(collection(db, PAYMENT_DB)); pSnap.forEach(d => pMap.set(d.id, { id: d.id, ...d.data() })); } catch {} const nextPays = Array.from(pMap.values()).sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || '')); if (initialPayLoaded) { for (const p of nextPays) { if (!knownPayIds.has(p.id) && p.status === 'pending') showLiveBanner(p); } } nextPays.forEach(p => knownPayIds.add(p.id)); initialPayLoaded = true; allPayments = nextPays; renderPayments(); const tMap = new Map(); getLocalTickets().forEach(t => tMap.set(t.id, t)); try { const tSnap = await getDocs(collection(db, SUPPORT_DB)); tSnap.forEach(d => tMap.set(d.id, { id: d.id, ...d.data() })); } catch {} allTickets = Array.from(tMap.values()); renderSupport(); } document.getElementById('adm-refresh-btn').addEventListener('click', () => { refreshAll(); showToast('Synced ✅'); }); refreshAll(); try { onSnapshot(collection(db, PAYMENT_DB), () => refreshAll()); onSnapshot(collection(db, 'users'), () => refreshAll()); onSnapshot(collection(db, PLAN_DB), () => refreshAll()); onSnapshot(collection(db, SUPPORT_DB), () => refreshAll()); onSnapshot(doc(db, CONFIG_COLLECTION, 'main'), () => refreshAll()); } catch {} </script> </body> </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>🛡️ DM PLAY • Connected Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-main:#f3f6fb;
+  --bg-grad:linear-gradient(180deg,#eef5ff 0%,#f3f6fb 48%,#f8fafc 100%);
+  --card-bg:#fff;
+  --card-border:#e2e8f0;
+  --text-main:#0f172a;
+  --text-muted:#475569;
+  --blue-primary:#0284c7;
+  --blue-deep:#1d4ed8;
+  --blue-soft:#eff6ff;
+  --blue-border:#bfdbfe;
+  --shadow-sm:0 2px 8px rgba(15,23,42,.04);
+  --shadow-lg:0 20px 50px rgba(15,23,42,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+input,textarea,button,select{user-select:text;-webkit-user-select:text;font-family:'Inter',sans-serif}
+body{min-height:100dvh;background:var(--bg-grad);color:var(--text-main);overflow-x:hidden;padding-bottom:36px}
+
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes liveBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.75)}}
+
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:#0f172a;color:#38bdf8;
+border:1.5px solid #0284c7;padding:10px 18px;border-radius:30px;font-size:12px;font-weight:700;z-index:99999;
+box-shadow:0 8px 25px rgba(15,23,42,.25);transition:transform .3s;pointer-events:none;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{color:#fca5a5;border-color:#dc2626}
+
+#live-pay-alert{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-140px);width:calc(100% - 24px);max-width:440px;
+background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;border:2px solid #bae6fd;border-radius:16px;padding:12px 14px;
+z-index:99990;box-shadow:0 14px 36px rgba(2,132,199,.45);display:flex;align-items:center;justify-content:space-between;gap:10px;
+transition:transform .32s cubic-bezier(.22,1,.36,1);pointer-events:none}
+#live-pay-alert.show{transform:translateX(-50%) translateY(0);pointer-events:auto}
+.lpa-txt b{display:block;font-size:13px;font-weight:900}
+.lpa-txt small{display:block;font-size:11px;color:#e0f2fe}
+.lpa-btn{background:#fff;color:#0284c7;border:none;border-radius:10px;padding:7px 11px;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0}
+
+.adm-topbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--card-border);
+padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--shadow-sm)}
+.adm-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.adm-icon-box{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue-deep),var(--blue-primary));
+color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.adm-title h1{font-size:15.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-title h1 span{color:var(--blue-primary)}
+.adm-title p{font-size:10.5px;color:var(--text-muted)}
+.adm-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue-soft);border:1px solid var(--blue-border);
+color:#0369a1;padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:800}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--blue-primary);animation:liveBlink 1s infinite}
+.icon-btn{background:#fff;border:1px solid #cbd5e1;color:var(--text-main);padding:7px 11px;border-radius:10px;
+font-size:12px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-sm)}
+
+.pills-bar{display:flex;gap:7px;padding:10px 14px 4px;overflow-x:auto;scrollbar-width:none;max-width:760px;margin:0 auto}
+.pills-bar::-webkit-scrollbar{display:none}
+.pill-btn{background:#fff;border:1px solid #cbd5e1;color:var(--text-muted);padding:7px 13px;border-radius:999px;
+font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:var(--shadow-sm)}
+.pill-btn.active{background:linear-gradient(90deg,var(--blue-deep),var(--blue-primary));color:#fff;border-color:var(--blue-primary)}
+
+.adm-container{padding:10px 14px 24px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.adm-pane{display:none;flex-direction:column;gap:12px;animation:fadeSlideUp .2s ease-out}
+.adm-pane.active{display:flex}
+
+.adm-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:15px;box-shadow:var(--shadow-sm)}
+.adm-card h3{font-size:14.5px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi-tile{background:#f8fbff;border:1px solid #dbeafe;border-radius:14px;padding:12px}
+.kpi-tile small{display:block;font-size:10.5px;font-weight:700;color:var(--text-muted)}
+.kpi-tile b{display:block;font-size:22px;font-weight:900;color:var(--blue-primary);margin-top:3px}
+
+.row-item{background:#f8fbff;border:1px solid #dbeafe;border-radius:13px;padding:11px 12px;margin-bottom:9px;display:flex;flex-direction:column;gap:8px}
+.row-item:last-child{margin-bottom:0}
+.row-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row-top b{font-size:13px;color:var(--text-main)}
+.row-top small{display:block;font-size:11px;color:var(--text-muted);margin-top:2px}
+
+.status-pill{padding:2px 9px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;flex-shrink:0}
+.st-approved{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.st-pending{background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
+.st-rejected{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.act-btn{flex:1;min-width:78px;padding:8px 11px;border-radius:10px;border:none;font-size:11.5px;font-weight:800;cursor:pointer;color:#fff;background:var(--blue-primary)}
+.act-btn.green{background:#16a34a}
+.act-btn.red{background:#dc2626}
+.act-btn.gray{background:#e2e8f0;color:var(--text-main)}
+
+.edit-drawer{display:none;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:#fff;border:1.5px dashed #93c5fd;margin-top:4px}
+.edit-drawer.open{display:flex}
+
+.field-grp{margin-bottom:10px}
+.field-grp label{display:block;font-size:10.5px;font-weight:800;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px}
+.field-grp input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:var(--text-main);font-size:13.5px;outline:none}
+.field-grp input:focus{border-color:var(--blue-primary)}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary-save-btn{width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(90deg,var(--blue-deep),var(--blue-primary));
+color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;margin-top:4px;box-shadow:0 4px 14px rgba(2,132,199,.22)}
+.switch-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:13px;font-weight:600}
+.switch-row:last-of-type{border-bottom:none}
+.reply-quote{background:#eff6ff;border-left:3px solid var(--blue-primary);padding:7px 10px;border-radius:6px;font-size:11.5px;color:#0f172a}
+</style>
+</head>
+<body>
+<div id="toast">Updated</div>
+
+<div id="live-pay-alert">
+  <div class="lpa-txt">
+    <b id="lpa-title">New Payment Received!</b>
+    <small id="lpa-sub">Tap to verify 12-digit UTR</small>
+  </div>
+  <button class="lpa-btn" id="lpa-view-btn">View →</button>
+</div>
+
+<header class="adm-topbar">
+  <div class="adm-brand">
+    <div class="adm-icon-box">🛡️</div>
+    <div class="adm-title">
+      <h1><span id="adm-app-name">DM PLAY</span> <span>Admin</span></h1>
+      <p>Connected Live Control Panel</p>
+    </div>
+  </div>
+  <div class="adm-right">
+    <div class="live-badge"><span class="live-dot"></span><span>LIVE</span></div>
+    <button class="icon-btn" id="adm-refresh-btn">🔄 Sync</button>
+  </div>
+</header>
+
+<div class="pills-bar">
+  <button class="pill-btn active" data-tab="dashboard">🏠 Dashboard</button>
+  <button class="pill-btn" data-tab="payments">💳 Payments</button>
+  <button class="pill-btn" data-tab="users">👥 Users</button>
+  <button class="pill-btn" data-tab="plans">💎 Plans</button>
+  <button class="pill-btn" data-tab="gifts">🎁 Gifts</button>
+  <button class="pill-btn" data-tab="support">🎧 Support</button>
+  <button class="pill-btn" data-tab="settings">⚙️ Settings</button>
+  <button class="pill-btn" data-tab="logs">📜 Logs</button>
+</div>
+
+<main class="adm-container">
+  <section class="adm-pane active" id="pane-dashboard">
+    <div class="adm-card">
+      <h3>📊 Live Metrics</h3>
+      <div class="kpi-grid">
+        <div class="kpi-tile"><small>Total Users</small><b id="kpi-users">0</b></div>
+        <div class="kpi-tile"><small>Pending UTR</small><b id="kpi-pending">0</b></div>
+        <div class="kpi-tile"><small>Approved</small><b id="kpi-approved">0</b></div>
+        <div class="kpi-tile"><small>Active Plans</small><b id="kpi-plans">0</b></div>
+      </div>
+    </div>
+    <div class="adm-card">
+      <h3>🕒 Recent Activity</h3>
+      <div id="dash-logs-box"></div>
+    </div>
+  </section>
+
+  <section class="adm-pane" id="pane-payments">
+    <div class="adm-card">
+      <h3>💳 12-Digit UTR Payments</h3>
+      <div id="payments-box"></div>
+    </div>
+  </section>
+
+  <section class="adm-pane" id="pane-users">
+    <div class="adm-card">
+      <h3>👥 Registered Users (Newest First)</h3>
+      <div class="field-grp"><input type="text" id="user-search" placeholder="Search name, mobile or UID..."></div>
+      <div id="users-box"></div>
+    </div>
+  </section>
+
+  <section class="adm-pane" id="pane-plans">
+    <div class="adm-card">
+      <h3>💎 Subscription Plans</h3>
+      <div id="plans-box"></div>
+    </div>
+    <div class="adm-card">
+      <h3>➕ Add New Plan</h3>
+      <div class="field-grp"><label>Plan Name</label><input type="text" id="pl-name" placeholder="e.g. 15 Days Plus"></div>
+      <div class="row-2">
+        <div class="field-grp"><label>Price (₹)</label><input type="number" id="pl-price" placeholder="199"></div>
+        <div class="field-grp"><label>Days</label><input type="number" id="pl-days" placeholder="15"></div>
+      </div>
+      <div class="field-grp"><label>Badge (Optional)</label><input type="text" id="pl-badge" placeholder="POPULAR"></div>
+      <button class="primary-save-btn" id="add-pl-btn">💾 Add & Sync Plan</button>
+    </div>
+  </section>
+
+  <section class="adm-pane" id="pane-gifts">
+    <div class="adm-card">
+      <h3>🎁 Gift Codes</h3>
+      <div id="gifts-box"></div>
+    </div>
+    <div class="adm-card">
+      <h3>➕ Add Gift Code</h3>
+      <div class="field-grp"><label>Gift Code</label><input type="text" id="gf-code" placeholder="e.g. DMPLAY99"></div>
+      <div class="field-grp"><label>Reward</label><input type="text" id="gf-reward" placeholder="e.g. ₹99 Bonus Pass"></div>
+      <button class="primary-save-btn" id="add-gf-btn">🎁 Add Gift Code</button>
+    </div>
+  </section>
+
+  <section class="adm-pane" id="pane-support">
+    <div class="adm-card">
+      <h3>🎧 Help & Support Inbox</h3>
+      <div id="support-box"></div>
+    </div>
+  </section>
+
+  <section class="adm-pane" id="pane-settings">
+    <div class="adm-card">
+      <h3>⚙️ Central App Settings</h3>
+      <div class="field-grp"><label>App Name</label><input type="text" id="s-name"></div>
+      <div class="field-grp"><label>App Version</label><input type="text" id="s-ver"></div>
+      <div class="field-grp"><label>UPI ID</label><input type="text" id="s-upi"></div>
+      <div class="field-grp"><label>Telegram Handle</label><input type="text" id="s-tg"></div>
+      <div class="field-grp"><label>Notification Count</label><input type="number" id="s-notif"></div>
+      <div class="field-grp"><label>Maintenance Message</label><input type="text" id="s-maint-msg"></div>
+      <div class="switch-row"><span>Allow Registrations</span><input type="checkbox" id="s-reg" style="width:18px;height:18px"></div>
+      <div class="switch-row"><span>Allow Logins</span><input type="checkbox" id="s-login" style="width:18px;height:18px"></div>
+      <div class="switch-row"><span>Maintenance Mode</span><input type="checkbox" id="s-maint" style="width:18px;height:18px"></div>
+      <button class="primary-save-btn" id="save-s-btn">💾 Save All Settings & Sync</button>
+    </div>
+  </section>
+
+  <section class="adm-pane" id="pane-logs">
+    <div class="adm-card">
+      <h3>📜 Admin Activity Logs</h3>
+      <div id="logs-box"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDocs, updateDoc, collection, onSnapshot }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC_BIeqJm4xg5jdQ9RBTiaKzZdrU5fn0R4",
+  authDomain: "anand-3fcc8.firebaseapp.com",
+  projectId: "anand-3fcc8",
+  storageBucket: "anand-3fcc8.firebasestorage.app",
+  messagingSenderId: "891938569240",
+  appId: "1:891938569240:web:5d2be34a53e156341e176d",
+  measurementId: "G-8CE6G96RMP"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const PLAN_DB = 'plans';
+const PAYMENT_DB = 'payments';
+const SUPPORT_DB = 'support_tickets';
+const CONFIG_COLLECTION = 'app_config';
+const LOCAL_PAYMENTS_KEY = 'dmplay_local_payments_v1';
+const LOCAL_PLANS_KEY = 'dmplay_local_plans_v1';
+const LOCAL_CONFIG_KEY = 'dmplay_central_config_v1';
+const LOCAL_LOGS_KEY = 'dmplay_admin_logs_v1';
+const LOCAL_SUPPORT_KEY = 'dmplay_support_tickets_v1';
+
+let appConfig = {
+  appName: 'DM PLAY',
+  appVersion: '7.0.0',
+  upiId: 'Anandkushwaha8467@ptyes',
+  telegramHandle: '@Dmplayofficial',
+  notifCount: 3,
+  regEnabled: true,
+  loginEnabled: true,
+  maintMode: false,
+  maintMsg: 'DM PLAY is currently undergoing scheduled maintenance. Please check back shortly.',
+  plans: [
+    { id: 'starter', name: '7 Days Starter', price: 99, days: 7, badge: '', enabled: true },
+    { id: 'pro', name: '1 Month Pro', price: 299, days: 30, badge: 'POPULAR', enabled: true },
+    { id: 'vip', name: '3 Months VIP', price: 699, days: 90, badge: '', enabled: true },
+    { id: 'ultra', name: '1 Year Ultra', price: 1499, days: 365, badge: 'BEST VALUE', enabled: true }
+  ],
+  gifts: [
+    { code: 'DMPLAY50', reward: '₹50 Bonus Signal Pass', enabled: true },
+    { code: 'WINGO100', reward: '100 VIP Accuracy Points', enabled: true },
+    { code: 'PROAIM77', reward: 'Priority Timer Boost', enabled: true }
+  ]
+};
+
+let allPayments = [];
+let allUsers = [];
+let allTickets = [];
+let initialPayLoaded = false;
+let knownPayIds = new Set();
+
+const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('dmplay_sync_v1') : null;
+if (syncChannel) {
+  syncChannel.onmessage = (ev) => {
+    const d = ev.data || {};
+    if (d.type === 'payment_submitted' && d.payment) {
+      const arr = getLocalPayments();
+      if (!arr.some(x => x.id === d.payment.id)) {
+        arr.unshift(d.payment);
+        saveLocalPayments(arr);
+      }
+      showLiveBanner(d.payment);
+    }
+    if (d.type === 'payment_submitted' || d.type === 'ticket_submitted' || d.type === 'user_registered') {
+      refreshAll();
+    }
+  };
+}
+window.addEventListener('storage', () => refreshAll());
+
+function showToast(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isErr ? 'err' : '';
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showLiveBanner(p) {
+  const b = document.getElementById('live-pay-alert');
+  document.getElementById('lpa-title').textContent = `New Payment: ₹${p.planPrice} (${p.planName})`;
+  document.getElementById('lpa-sub').textContent = `${p.userName || 'User'} • UTR: ${p.utr}`;
+  b.classList.add('show');
+  clearTimeout(b._tm);
+  b._tm = setTimeout(() => b.classList.remove('show'), 6500);
+}
+document.getElementById('lpa-view-btn').addEventListener('click', () => {
+  document.getElementById('live-pay-alert').classList.remove('show');
+  document.querySelectorAll('.pill-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === 'payments'));
+  document.querySelectorAll('.adm-pane').forEach(x => x.classList.toggle('active', x.id === 'pane-payments'));
+});
+
+document.querySelectorAll('.pill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.adm-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('pane-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function getLocalPayments() { try { return JSON.parse(localStorage.getItem(LOCAL_PAYMENTS_KEY) || '[]'); } catch { return []; } }
+function saveLocalPayments(arr) { localStorage.setItem(LOCAL_PAYMENTS_KEY, JSON.stringify(arr)); }
+function setLocalUserPlan(mobile, data) {
+  let map = {};
+  try { map = JSON.parse(localStorage.getItem(LOCAL_PLANS_KEY) || '{}'); } catch {}
+  map[mobile] = { ...(map[mobile] || {}), ...data };
+  localStorage.setItem(LOCAL_PLANS_KEY, JSON.stringify(map));
+}
+function getLocalUsers() {
+  const map = new Map();
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('dmplay_account_')) {
+      try { const u = JSON.parse(localStorage.getItem(k)); if (u && u.mobile) map.set(u.mobile, u); } catch {}
+    }
+  }
+  return Array.from(map.values());
+}
+function getLocalTickets() { try { return JSON.parse(localStorage.getItem(LOCAL_SUPPORT_KEY) || '[]'); } catch { return []; } }
+function saveLocalTickets(arr) { localStorage.setItem(LOCAL_SUPPORT_KEY, JSON.stringify(arr)); }
+
+function addLog(action) {
+  try {
+    const logs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]');
+    logs.unshift({ action, at: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
+    localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(logs.slice(0, 60)));
+    renderLogs();
+  } catch {}
+}
+
+function applyConfigUI() {
+  document.getElementById('adm-app-name').textContent = appConfig.appName;
+  document.title = `🛡️ ${appConfig.appName} • Connected Admin Panel`;
+  document.getElementById('kpi-plans').textContent = (appConfig.plans || []).filter(p => p.enabled !== false).length;
+}
+
+function fillSettingsForm() {
+  document.getElementById('s-name').value = appConfig.appName;
+  document.getElementById('s-ver').value = appConfig.appVersion;
+  document.getElementById('s-upi').value = appConfig.upiId;
+  document.getElementById('s-tg').value = appConfig.telegramHandle;
+  document.getElementById('s-notif').value = appConfig.notifCount;
+  document.getElementById('s-maint-msg').value = appConfig.maintMsg;
+  document.getElementById('s-reg').checked = appConfig.regEnabled;
+  document.getElementById('s-login').checked = appConfig.loginEnabled;
+  document.getElementById('s-maint').checked = appConfig.maintMode;
+}
+
+async function saveConfig(msg) {
+  localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(appConfig));
+  applyConfigUI();
+  if (syncChannel) syncChannel.postMessage({ type: 'config_updated', config: appConfig });
+  try { await setDoc(doc(db, CONFIG_COLLECTION, 'main'), appConfig, { merge: true }); } catch {}
+  addLog(msg);
+}
+
+document.getElementById('save-s-btn').addEventListener('click', async () => {
+  appConfig.appName = document.getElementById('s-name').value.trim() || 'DM PLAY';
+  appConfig.appVersion = document.getElementById('s-ver').value.trim() || '7.0.0';
+  appConfig.upiId = document.getElementById('s-upi').value.trim();
+  appConfig.telegramHandle = document.getElementById('s-tg').value.trim();
+  appConfig.notifCount = parseInt(document.getElementById('s-notif').value, 10) || 0;
+  appConfig.maintMsg = document.getElementById('s-maint-msg').value.trim();
+  appConfig.regEnabled = document.getElementById('s-reg').checked;
+  appConfig.loginEnabled = document.getElementById('s-login').checked;
+  appConfig.maintMode = document.getElementById('s-maint').checked;
+  await saveConfig('Updated App Settings');
+  showToast('Settings saved & synced ✅');
+});
+
+function renderLogs() {
+  const logs = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || '[]');
+  const html = logs.length
+    ? logs.map(l => `<div class="row-item"><div class="row-top"><div><b>${l.action}</b><small>${l.at}</small></div></div></div>`).join('')
+    : '<p style="font-size:12px;color:#64748b">No activity logs yet.</p>';
+  document.getElementById('dash-logs-box').innerHTML = html;
+  document.getElementById('logs-box').innerHTML = html;
+}
+
+function renderPayments() {
+  document.getElementById('kpi-pending').textContent = allPayments.filter(x => x.status === 'pending').length;
+  document.getElementById('kpi-approved').textContent = allPayments.filter(x => x.status === 'approved').length;
+  const box = document.getElementById('payments-box');
+  if (!allPayments.length) { box.innerHTML = '<p style="font-size:12px;color:#64748b">No payments yet.</p>'; return; }
+
+  box.innerHTML = allPayments.map(p => {
+    const st = (p.status || 'pending').toLowerCase();
+    return `<div class="row-item">
+      <div class="row-top">
+        <div><b>${p.userName || 'User'} (+91 ${p.userMobile})</b><small>${p.planName} • ₹${p.planPrice} • UTR: <strong>${p.utr}</strong></small></div>
+        <span class="status-pill st-${st}">${st}</span>
+      </div>
+      ${st === 'pending' ? `<div class="btn-row">
+        <button class="act-btn green" data-app="${p.id}" data-mob="${p.userMobile}">✅ Approve</button>
+        <button class="act-btn red" data-rej="${p.id}" data-mob="${p.userMobile}">❌ Reject</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('[data-app]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.app, mob = b.dataset.mob;
+      const pd = allPayments.find(x => x.id === id);
+      if (!pd) return;
+      const expIso = new Date(Date.now() + (pd.planDays || 30) * 86400000).toISOString();
+      setLocalUserPlan(mob, { active: true, planName: pd.planName, planPrice: pd.planPrice, planDays: pd.planDays, planExpiry: expIso, utr: pd.utr, pendingStatus: 'approved' });
+      saveLocalPayments(getLocalPayments().map(x => x.id === id ? { ...x, status: 'approved', planExpiry: expIso } : x));
+      if (syncChannel) syncChannel.postMessage({ type: 'plan_updated', mobile: mob });
+      try {
+        await setDoc(doc(db, PLAN_DB, mob), { active: true, planName: pd.planName, planPrice: pd.planPrice, planDays: pd.planDays, planExpiry: expIso, utr: pd.utr, pendingStatus: 'approved' }, { merge: true });
+        await updateDoc(doc(db, PAYMENT_DB, id), { status: 'approved', planExpiry: expIso });
+      } catch {}
+      addLog(`Approved UTR ${pd.utr} for +91 ${mob}`);
+      showToast('Approved ✅');
+      refreshAll();
+    };
+  });
+
+  box.querySelectorAll('[data-rej]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.rej, mob = b.dataset.mob;
+      saveLocalPayments(getLocalPayments().map(x => x.id === id ? { ...x, status: 'rejected' } : x));
+      setLocalUserPlan(mob, { active: false, pendingStatus: 'rejected' });
+      if (syncChannel) syncChannel.postMessage({ type: 'plan_updated', mobile: mob });
+      try { await updateDoc(doc(db, PAYMENT_DB, id), { status: 'rejected' }); } catch {}
+      addLog(`Rejected payment ${id}`);
+      showToast('Rejected', true);
+      refreshAll();
+    };
+  });
+}
+
+function renderUsers(q = '') {
+  document.getElementById('kpi-users').textContent = allUsers.length;
+  const ql = q.trim().toLowerCase();
+  const list = allUsers.filter(u => !ql || (u.name || '').toLowerCase().includes(ql) || (u.mobile || '').includes(ql) || (u.uid || '').toLowerCase().includes(ql));
+  const box = document.getElementById('users-box');
+  if (!list.length) { box.innerHTML = '<p style="font-size:12px;color:#64748b">No users found.</p>'; return; }
+
+  box.innerHTML = list.map(u => {
+    const susp = u.status === 'suspended';
+    return `<div class="row-item">
+      <div class="row-top">
+        <div><b>${u.name} (UID: ${u.uid})</b><small>+91 ${u.mobile} • Pass: <strong>${u.password || ''}</strong></small></div>
+        <span class="status-pill ${susp ? 'st-rejected' : 'st-approved'}">${u.status || 'active'}</span>
+      </div>
+      <div class="btn-row">
+        <button class="act-btn" data-ed="${u.mobile}">✏️ Edit</button>
+        <button class="act-btn ${susp ? 'green' : 'red'}" data-susp="${u.mobile}" data-st="${u.status || 'active'}">${susp ? '♻️ Restore' : '⛔ Suspend'}</button>
+      </div>
+      <div class="edit-drawer" id="ed-${u.mobile}">
+        <div class="field-grp" style="margin:0"><label>Name</label><input type="text" class="en" value="${u.name || ''}"></div>
+        <div class="field-grp" style="margin:0"><label>Password</label><input type="text" class="ep" value="${u.password || ''}"></div>
+        <div class="btn-row">
+          <button class="act-btn green" data-sv="${u.mobile}">💾 Save</button>
+          <button class="act-btn gray" data-cn="${u.mobile}">Cancel</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => document.getElementById('ed-' + b.dataset.ed)?.classList.toggle('open'));
+  box.querySelectorAll('[data-cn]').forEach(b => b.onclick = () => document.getElementById('ed-' + b.dataset.cn)?.classList.remove('open'));
+  box.querySelectorAll('[data-sv]').forEach(b => {
+    b.onclick = async () => {
+      const mob = b.dataset.sv, boxEl = document.getElementById('ed-' + mob);
+      const name = boxEl.querySelector('.en').value.trim(), pw = boxEl.querySelector('.ep').value;
+      if (!name) return;
+      const cur = allUsers.find(x => x.mobile === mob) || { mobile: mob };
+      const upd = { ...cur, name, password: pw };
+      localStorage.setItem('dmplay_account_' + mob, JSON.stringify(upd));
+      if (syncChannel) syncChannel.postMessage({ type: 'user_updated', mobile: mob, user: upd });
+      try { await setDoc(doc(db, 'users', mob), upd, { merge: true }); } catch {}
+      addLog(`Edited user +91 ${mob}`);
+      showToast('Updated ✅');
+      refreshAll();
+    };
+  });
+  box.querySelectorAll('[data-susp]').forEach(b => {
+    b.onclick = async () => {
+      const mob = b.dataset.susp, next = b.dataset.st === 'suspended' ? 'active' : 'suspended';
+      const cur = allUsers.find(x => x.mobile === mob) || { mobile: mob };
+      const upd = { ...cur, status: next };
+      localStorage.setItem('dmplay_account_' + mob, JSON.stringify(upd));
+      if (syncChannel) syncChannel.postMessage({ type: 'user_updated', mobile: mob, user: upd });
+      try { await setDoc(doc(db, 'users', mob), { status: next }, { merge: true }); } catch {}
+      addLog(`User +91 ${mob} -> ${next}`);
+      showToast(`User ${next}`);
+      refreshAll();
+    };
+  });
+}
+document.getElementById('user-search').addEventListener('input', e => renderUsers(e.target.value));
+
+function renderPlansGifts() {
+  document.getElementById('kpi-plans').textContent = (appConfig.plans || []).filter(p => p.enabled !== false).length;
+  const pBox = document.getElementById('plans-box');
+  pBox.innerHTML = (appConfig.plans || []).map((p, i) => `<div class="row-item">
+    <div class="row-top">
+      <div><b>${p.name} • ₹${p.price}</b><small>${p.days} Days</small></div>
+      <button class="act-btn ${p.enabled !== false ? 'red' : 'green'}" style="flex:0" data-tpl="${i}">${p.enabled !== false ? 'Disable' : 'Enable'}</button>
+    </div>
+  </div>`).join('');
+  pBox.querySelectorAll('[data-tpl]').forEach(b => {
+    b.onclick = async () => {
+      const i = parseInt(b.dataset.tpl, 10);
+      appConfig.plans[i].enabled = appConfig.plans[i].enabled === false;
+      await saveConfig(`Toggled plan ${appConfig.plans[i].name}`);
+      renderPlansGifts();
+    };
+  });
+
+  const gBox = document.getElementById('gifts-box');
+  gBox.innerHTML = (appConfig.gifts || []).map((g, i) => `<div class="row-item">
+    <div class="row-top">
+      <div><b>🎟️ ${g.code}</b><small>${g.reward}</small></div>
+      <button class="act-btn ${g.enabled !== false ? 'red' : 'green'}" style="flex:0" data-tgf="${i}">${g.enabled !== false ? 'Disable' : 'Enable'}</button>
+    </div>
+  </div>`).join('');
+  gBox.querySelectorAll('[data-tgf]').forEach(b => {
+    b.onclick = async () => {
+      const i = parseInt(b.dataset.tgf, 10);
+      appConfig.gifts[i].enabled = appConfig.gifts[i].enabled === false;
+      await saveConfig(`Toggled gift ${appConfig.gifts[i].code}`);
+      renderPlansGifts();
+    };
+  });
+}
+
+document.getElementById('add-pl-btn').addEventListener('click', async () => {
+  const name = document.getElementById('pl-name').value.trim();
+  const price = parseInt(document.getElementById('pl-price').value, 10);
+  const days = parseInt(document.getElementById('pl-days').value, 10);
+  const badge = document.getElementById('pl-badge').value.trim();
+  if (!name || !price || !days) { showToast('Fill name, price & days', true); return; }
+  appConfig.plans.push({ id: 'pl_' + Date.now(), name, price, days, badge, enabled: true });
+  await saveConfig(`Added plan ${name} (₹${price})`);
+  document.getElementById('pl-name').value = ''; document.getElementById('pl-price').value = ''; document.getElementById('pl-days').value = ''; document.getElementById('pl-badge').value = '';
+  renderPlansGifts();
+  showToast('Plan added ✅');
+});
+
+document.getElementById('add-gf-btn').addEventListener('click', async () => {
+  const code = document.getElementById('gf-code').value.trim().toUpperCase();
+  const reward = document.getElementById('gf-reward').value.trim();
+  if (!code || !reward) { showToast('Fill code & reward', true); return; }
+  appConfig.gifts.push({ code, reward, enabled: true });
+  await saveConfig(`Added gift ${code}`);
+  document.getElementById('gf-code').value = ''; document.getElementById('gf-reward').value = '';
+  renderPlansGifts();
+  showToast('Gift added ✅');
+});
+
+function renderSupport() {
+  const box = document.getElementById('support-box');
+  if (!allTickets.length) { box.innerHTML = '<p style="font-size:12px;color:#64748b">No support tickets yet.</p>'; return; }
+  box.innerHTML = allTickets.map(t => `<div class="row-item">
+    <div class="row-top"><div><b>${t.userName} (+91 ${t.userMobile})</b><small>${t.message}</small></div><span class="status-pill ${t.status === 'resolved' ? 'st-approved' : 'st-pending'}">${t.status || 'open'}</span></div>
+    ${t.reply ? `<div class="reply-quote">Reply: ${t.reply}</div>` : ''}
+    <div class="btn-row">
+      <input type="text" class="field-grp" style="margin:0;flex:1;padding:7px 10px;border-radius:8px;border:1px solid #cbd5e1" placeholder="Type reply..." id="rep-in-${t.id}">
+      <button class="act-btn green" style="flex:0" data-rep="${t.id}">Reply</button>
+    </div>
+  </div>`).join('');
+
+  box.querySelectorAll('[data-rep]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.rep, rep = document.getElementById('rep-in-' + id)?.value.trim();
+      if (!rep) return;
+      saveLocalTickets(getLocalTickets().map(x => x.id === id ? { ...x, reply: rep, status: 'resolved' } : x));
+      if (syncChannel) syncChannel.postMessage({ type: 'ticket_updated' });
+      try { await updateDoc(doc(db, SUPPORT_DB, id), { reply: rep, status: 'resolved' }); } catch {}
+      addLog(`Replied to ticket ${id}`);
+      showToast('Reply sent ✅');
+      refreshAll();
+    };
+  });
+}
+
+async function refreshAll() {
+  try { const c = localStorage.getItem(LOCAL_CONFIG_KEY); if (c) appConfig = { ...appConfig, ...JSON.parse(c) }; } catch {}
+  applyConfigUI(); fillSettingsForm(); renderLogs(); renderPlansGifts();
+
+  const uMap = new Map();
+  getLocalUsers().forEach(u => uMap.set(u.mobile, u));
+  try {
+    const uSnap = await getDocs(collection(db, 'users'));
+    uSnap.forEach(d => { const data = d.data(); uMap.set(data.mobile || d.id, { ...(uMap.get(data.mobile || d.id) || {}), ...data }); });
+  } catch {}
+  allUsers = Array.from(uMap.values()).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  renderUsers(document.getElementById('user-search').value);
+
+  const pMap = new Map();
+  getLocalPayments().forEach(p => pMap.set(p.id, p));
+  try {
+    const pSnap = await getDocs(collection(db, PAYMENT_DB));
+    pSnap.forEach(d => pMap.set(d.id, { id: d.id, ...d.data() }));
+  } catch {}
+  const nextPays = Array.from(pMap.values()).sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
+  if (initialPayLoaded) {
+    for (const p of nextPays) {
+      if (!knownPayIds.has(p.id) && p.status === 'pending') showLiveBanner(p);
+    }
+  }
+  nextPays.forEach(p => knownPayIds.add(p.id));
+  initialPayLoaded = true;
+  allPayments = nextPays;
+  renderPayments();
+
+  const tMap = new Map();
+  getLocalTickets().forEach(t => tMap.set(t.id, t));
+  try {
+    const tSnap = await getDocs(collection(db, SUPPORT_DB));
+    tSnap.forEach(d => tMap.set(d.id, { id: d.id, ...d.data() }));
+  } catch {}
+  allTickets = Array.from(tMap.values());
+  renderSupport();
+}
+
+document.getElementById('adm-refresh-btn').addEventListener('click', () => { refreshAll(); showToast('Synced ✅'); });
+refreshAll();
+
+try {
+  onSnapshot(collection(db, PAYMENT_DB), () => refreshAll());
+  onSnapshot(collection(db, 'users'), () => refreshAll());
+  onSnapshot(collection(db, SUPPORT_DB), () => refreshAll());
+  onSnapshot(doc(db, CONFIG_COLLECTION, 'main'), () => refreshAll());
+} catch {}
+</script>
+</body>
+</html>
